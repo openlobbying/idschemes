@@ -10,6 +10,16 @@ It supports:
 - creating normalized identifiers for known registers
 - falling back to hashed IDs when no structured identifier is available
 
+## Documentation
+
+How the projects that use org-id give entities their IDs:
+
+- [docs/README.md](docs/README.md): the identity policy. Which ID an entity
+  gets, and when two records may be treated as the same organisation or
+  person. Read it before writing a crawler.
+- [docs/entity-ids.md](docs/entity-ids.md): making stable IDs with
+  [muckrake](https://github.com/openlobbying/muckrake), and changing them.
+
 ## Install
 
 ```bash

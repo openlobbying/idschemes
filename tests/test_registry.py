@@ -1,4 +1,4 @@
-from org_id import Registry
+from idschemes import Registry
 
 
 def make_registry() -> Registry:

@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, Iterable
 from urllib.request import urlopen
 
-from org_id.model import ListEntry
+from idschemes.org_id.model import ListEntry
 
 DEFAULT_DOWNLOAD_URL = "https://org-id.guide/download.json"
 
@@ -33,7 +33,7 @@ class Registry:
     def default(cls) -> "Registry":
         # Parsing the bundled 1.3MB snapshot costs ~30ms; callers like
         # build_org_id fall back to this per call, so load it once.
-        resource = files("org_id").joinpath("data/download.json")
+        resource = files("idschemes.org_id").joinpath("data/download.json")
         with resource.open("r", encoding="utf-8") as fh:
             data = json.load(fh)
         return cls.from_dict(data, source=RegistrySource("bundled", str(resource)))

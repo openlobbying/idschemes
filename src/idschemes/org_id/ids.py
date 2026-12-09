@@ -1,35 +1,30 @@
 from __future__ import annotations
 
-import hashlib
 import logging
 import re
 import warnings
 from typing import Any
 
-from org_id.model import IdResult, ParsedOrgId
-from org_id.registry import Registry
-from org_id.validators import coerce_registration_number, normalize_registration_number
+from idschemes.hashed import make_hashed_id
+from idschemes.org_id.model import IdResult, ParsedOrgId
+from idschemes.org_id.registry import Registry
+from idschemes.org_id.validators import coerce_registration_number, normalize_registration_number
+from idschemes.personal import is_personal_scheme
 
 log = logging.getLogger(__name__)
 
 ORG_ID_PATTERN = re.compile(r"^(?P<scheme>[A-Z]{2}-[A-Z0-9_]+)-(?P<identifier>\S+)$")
 
 
-def make_hashed_id(prefix: str, *parts: Any) -> str:
-    digest = hashlib.sha1(prefix.encode("utf-8"))
-    for part in (part for part in parts if part is not None):
-        if isinstance(part, (list, set, tuple)):
-            for item in part:
-                digest.update(str(item).encode("utf-8"))
-        else:
-            digest.update(str(part).encode("utf-8"))
-    return f"{prefix}-{digest.hexdigest()}"
-
-
 def parse_org_id(identifier: str) -> ParsedOrgId | None:
+    """Split an org-id into its scheme and identifier; ``None`` if it isn't one.
+
+    Any ``XX-SCHEME-identifier`` is an org-id, listed in org-id.guide or not,
+    except the personal schemes (``MD-IDNP``), which aren't organisation registers.
+    """
     text = identifier.strip()
     match = ORG_ID_PATTERN.match(text)
-    if match is None:
+    if match is None or is_personal_scheme(match.group("scheme")):
         return None
     return ParsedOrgId(
         scheme=match.group("scheme"),
@@ -49,6 +44,11 @@ def build_org_id(
     warn: bool = True,
 ) -> IdResult | None:
     register = register.strip().upper()
+    if is_personal_scheme(register):
+        raise ValueError(
+            f"{register} is a personal number, not an organisation register: "
+            "it must never be put in an ID"
+        )
     if registry is None:
         registry = Registry.default()
     original = coerce_registration_number(reg_nr)

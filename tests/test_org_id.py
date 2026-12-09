@@ -3,7 +3,7 @@ import logging
 
 import pytest
 
-from org_id import (
+from idschemes import (
     Registry,
     build_org_id,
     is_org_id,
@@ -124,3 +124,16 @@ def test_make_org_id_md_idno():
     assert make_org_id("1003602023531", register="MD-IDNO") == "MD-IDNO-1003602023531"
     assert make_org_id(" 1025620011345 ", register="MD-IDNO") == "MD-IDNO-1025620011345"
     assert make_org_id(1025620011345, register="MD-IDNO") == "MD-IDNO-1025620011345"
+
+
+def test_personal_schemes_are_not_org_ids():
+    assert not is_org_id("MD-IDNP-2003600158029")
+    assert parse_org_id("MD-IDNP-2003600158029") is None
+
+
+@pytest.mark.parametrize("register", ["MD-IDNP", " md-idnp "])
+def test_make_org_id_refuses_personal_numbers(register: str):
+    with pytest.raises(ValueError, match="personal number"):
+        make_org_id("2003600158029", register=register)
+    with pytest.raises(ValueError, match="personal number"):
+        make_id("dataset", "Ion Rusu", reg_nr="2003600158029", register=register)

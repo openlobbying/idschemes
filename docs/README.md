@@ -1,6 +1,6 @@
 # Entity identifiers and identity resolution
 
-> The identity policy for every crawler that uses org-id: the Moldovan
+> The identity policy for every crawler that uses idschemes (formerly org-id): the Moldovan
 > crawlers behind litmus and plebiscit
 > ([samizdata-co/crawlers](https://github.com/samizdata-co/crawlers)) and
 > OpenLobbying's. It was written for cine.md (litmus's earlier name), so its
@@ -17,7 +17,7 @@
 >   without an IDNO also share their registration date and name; those get an
 >   ID from the whole row, which changes when the row does. See
 >   [its README](https://github.com/samizdata-co/crawlers/blob/develop/datasets/md_enterprises/README.md#ids).
-> - **IDNO validation** is done by org-id, as below: an IDNO must have 13
+> - **IDNO validation** is done by idschemes, as below: an IDNO must have 13
 >   digits and a valid check digit (all 283,598 in the two registers do).
 >   Shorter values in the enterprise register's "IDNO/ Cod fiscal" column are
 >   old fiscal codes, kept as `taxNumber` only.
@@ -112,8 +112,8 @@ MD-IDNO-1003600158022
 
 Implementation rules:
 
-- pass the original textual value to `org-id`; do not convert it through a numeric type that may alter leading zeroes;
-- normalize and validate using `org-id`, not a crawler-specific formatter;
+- pass the original textual value to `idschemes`; do not convert it through a numeric type that may alter leading zeroes;
+- normalize and validate using `idschemes`, not a crawler-specific formatter;
 - map a procurement or third-party identifier to `MD-IDNO` only when its scheme or source documentation establishes that it is an IDNO;
 - do not infer IDNO status merely because a value has the expected number of digits;
 - quarantine or log malformed values and fall back to a source-scoped ID rather than minting a false `MD-IDNO-*` ID;
@@ -266,6 +266,8 @@ Rules:
 
 Until restricted matching infrastructure and a lawful basis exist, omit sensitive identifiers rather than improvising a crawler-level solution.
 
+`idschemes` enforces part of this: `make_org_id` refuses a personal scheme such as `MD-IDNP`, and `is_org_id` rejects one. It recognises hashed personal IDs (`MD-IDNP-<hex digest>`) so they can be ranked, but doesn't make them.
+
 ## Names
 
 Preserve the source form of every name. Generate normalized forms for search and candidate generation, accounting for:
@@ -394,7 +396,7 @@ Use nomenklatura resolver judgements for cross-source merges and non-matches. Th
 
 Never rewrite every crawler to emit a chosen canonical hash. Canonical identities can change as evidence improves; source IDs should remain stable.
 
-When several valid IDs exist, prefer the most authoritative structured identifier as the canonical ID. Muckrake already gives `org-id` identifiers higher canonical weight, making `MD-IDNO-*` the expected canonical ID for registered Moldovan organisations.
+When several valid IDs exist, prefer the most authoritative structured identifier as the canonical ID. Muckrake already gives org-ids higher canonical weight, making `MD-IDNO-*` the expected canonical ID for registered Moldovan organisations. `idschemes.weight()` sets the full order: org-ids, then hashed personal numbers, Wikidata QIDs, nomenklatura `NK-` IDs, and everything else (dataset hashes, OCIDs, OCD IDs).
 
 # ID recipe changes
 

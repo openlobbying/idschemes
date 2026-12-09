@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import argparse
 
-from org_id.registry import DEFAULT_DOWNLOAD_URL, refresh_snapshot
+from idschemes.org_id.registry import DEFAULT_DOWNLOAD_URL, refresh_snapshot
 
 
 def main() -> None:

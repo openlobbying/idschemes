@@ -1,7 +1,7 @@
 [project]
-name = "org-id"
-version = "0.3.0"
-description = "Create, validate, parse, and search org-id identifiers."
+name = "idschemes"
+version = "0.4.0"
+description = "Create, recognise, validate and rank entity identifiers: org-ids, Wikidata QIDs, OCIDs, OCD IDs and more."
 readme = "README.md"
 authors = [
     { name = "Nicu Calcea" }
@@ -10,7 +10,7 @@ requires-python = ">=3.13"
 dependencies = []
 
 [project.scripts]
-org-id-refresh = "org_id.refresh:main"
+idschemes-refresh = "idschemes.org_id.refresh:main"
 
 [dependency-groups]
 dev = [
